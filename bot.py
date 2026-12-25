@@ -43,6 +43,17 @@ def download_audio_from_search(query: str, out_path: str) -> str:
         "noplaylist": True,
         "quiet": True,
         "default_search": "ytsearch1",
+        "extractor_args": {
+            "youtube": {
+                "player_client": ["android", "ios", "web"],
+            }
+        },
+        "http_headers": {
+            "User-Agent": (
+                "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 "
+                "(KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36"
+            )
+        },
         "postprocessors": [
             {
                 "key": "FFmpegExtractAudio",
