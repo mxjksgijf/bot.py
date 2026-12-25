@@ -1,0 +1,7 @@
+rubpy>=7.0.0
+aiohttp
+beautifulsoup4
+duckduckgo-search
+yt-dlp
+gTTS
+python-dotenv
