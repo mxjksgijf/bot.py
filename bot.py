@@ -77,12 +77,16 @@ def stream_to_virtual_mic(audio_file: str):
 @app.on_message_updates(filters.text)
 async def handle_commands(update: Updates):
     text = update.raw_text
+    # چاپ هر پیام دریافتی در لاگ Railway
+    print(f"[MSG] چت: {getattr(update, 'object_guid', 'نامشخص')} | فرستنده: {getattr(update, 'author_guid', 'نامشخص')} | متن: {text}", flush=True)
+
     if not text:
         return
 
     # دستور سرچ و خواندن صوتی نتیجه گوگل
     if text.startswith("!search ") or text.startswith("سرچ "):
         query = text.split(" ", 1)[1].strip()
+        print(f"[CMD] اجرای سرچ برای: {query}", flush=True)
         await update.reply(f"در حال جستجو برای: {query} ...")
         
         result_text = await asyncio.to_thread(search_google_text, query)
@@ -100,6 +104,7 @@ async def handle_commands(update: Updates):
     # دستور سرچ و پخش موزیک
     elif text.startswith("!play ") or text.startswith("پخش "):
         query = text.split(" ", 1)[1].strip()
+        print(f"[CMD] اجرای پخش برای: {query}", flush=True)
         await update.reply(f"در حال جستجو و آماده‌سازی صوت: {query} ...")
         
         base_out = os.path.join(TEMP_DIR, "track")
@@ -112,10 +117,12 @@ async def handle_commands(update: Updates):
             if os.getenv("ENABLE_VIRTUAL_MIC", "false").lower() == "true":
                 await asyncio.to_thread(stream_to_virtual_mic, mp3_file)
         except Exception as e:
+            print(f"[ERROR] خطا در پخش: {e}", flush=True)
             await update.reply(f"خطا در دریافت فایل صوتی: {e}")
 
     # راهنما
     elif text == "!help" or text == "راهنما":
+        print("[CMD] نمایش راهنما", flush=True)
         await update.reply(
             "دستورات ربات:\n"
             "• !search [متن] یا سرچ [متن] : جستجو و خواندن صوتی نتیجه\n"
@@ -124,5 +131,5 @@ async def handle_commands(update: Updates):
 
 
 if __name__ == "__main__":
-    print("ربات روبیکا در حال اجرا...")
+    print(f"ربات روبیکا با سشن '{SESSION_NAME}' در حال اجرا...", flush=True)
     app.run()
